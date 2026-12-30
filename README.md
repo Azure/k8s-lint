@@ -13,15 +13,18 @@ Use this action to lint/validate your manifest files. Refer to the action metada
      kubeconformOpts: -summary
 ```
 
-## Lint using kubernetes server dryrun
+## Lint using Kubernetes server-side dry run
 
-Requires Kubectl to be installed (you can use the [Azure/setup-kubectl](https://github.com/Azure/setup-kubectl) action). Server dryrun will communicate with the kuberenetes server, so ensure that KUBECONFIG is available in the context. This works only for kubernetes versions >=1.12
+Install `kubectl` and set the `KUBECONFIG` environment variable to the path of your cluster configuration before running this step. The action checks for `KUBECONFIG` even if `kubectl` can find `~/.kube/config` on its own.
+
+The action passes `--namespace` to `kubectl apply --dry-run=server`. Set `namespace` to the target namespace for your manifests. If omitted, the action passes `default`, even when the current context selects another namespace.
 
 ```yaml
 - uses: azure/setup-kubectl@v4
 - uses: azure/k8s-lint@v4
   with:
      lintType: dryrun
+     namespace: staging
      manifests: |
         manifests/deployment.yml
         manifests/service.yml
